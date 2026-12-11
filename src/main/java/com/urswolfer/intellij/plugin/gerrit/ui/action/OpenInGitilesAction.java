@@ -63,24 +63,23 @@ import java.util.List;
 /**
  * Opens a file, a revision of a file or a commit of a Gerrit project in Gitiles, wherever the IDE offers one.
  *
- * The files of the project view and the editors update in the background: newer IDEs report the data they derive by
- * rules when it is requested on the EDT. {@link Revision}, for the log and the histories, stays on the EDT, as the
- * selection of the log is read straight from its Swing table.
+ * Updates in the background: newer IDEs derive the data of the project view and of the file history by rules, and
+ * report a request for it on the EDT. {@link Files} and {@link Revision} differ only in what they look at.
  * <p>
- * TODO once the minimum IDE has AnAction.getActionUpdateThread (2020.3 has not, 2026.2 has): override it instead,
- *  ActionUpdateThread.BGT in {@link Files} and EDT in {@link Revision}, and drop UpdateInBackground, which 2026.2
- *  deprecates for removal. The two classes then are one again.
+ * TODO once the minimum IDE has AnAction.getActionUpdateThread (2020.3 has not, 2026.2 has): override it, returning
+ *  ActionUpdateThread.BGT, and drop UpdateInBackground, which 2026.2 deprecates for removal. The two classes then
+ *  are one again.
  *
  * @author Urs Wolfer
  */
-public abstract class OpenInGitilesAction extends AnAction implements DumbAware {
+public abstract class OpenInGitilesAction extends AnAction implements DumbAware, UpdateInBackground {
 
     public OpenInGitilesAction() {
         super(MyIcons.Gerrit);
     }
 
     /** The files of the working copy, from the project view and the editors. */
-    public static final class Files extends OpenInGitilesAction implements UpdateInBackground {
+    public static final class Files extends OpenInGitilesAction {
         @Override
         protected boolean forRevisions() {
             return false;

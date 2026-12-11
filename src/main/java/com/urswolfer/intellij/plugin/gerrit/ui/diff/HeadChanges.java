@@ -554,7 +554,12 @@ public final class HeadChanges implements Disposable {
             return new State(key, changes, 0, 0, false);
         } catch (ProcessCanceledException e) {
             throw e;
-        } catch (VcsException | RestApiException | RuntimeException e) {
+        } catch (Exception e) {
+            // not only the ones declared: the platform throws a checked EelUnavailableException from the GitHandler
+            // constructor without declaring it, when the IJent session of a WSL or remote project has died
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             boolean again = previous != null && previous.key.equals(key);
             int failures = again ? previous.failures + 1 : 1;
             String message = "Failed to find the Gerrit changes on HEAD of " + repository.getRoot();

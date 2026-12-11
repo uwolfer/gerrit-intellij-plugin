@@ -753,7 +753,7 @@
       <add-to-group group-id="RevealGroup"/>
     </action>
 
-    <!-- apart from the files, as it updates on the EDT: see the class -->
+    <!-- apart from the files, as it looks at the log and the histories: see the class -->
     <action id="Gerrit.OpenRevisionInGitiles"
             class="com.urswolfer.intellij.plugin.gerrit.ui.action.OpenInGitilesAction$Revision">
       <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>

@@ -33,7 +33,7 @@ import java.util.Set;
 /**
  * Which files of the patch set selected in the change list are reviewed. The change list loads them when a patch set
  * is selected, and the diff and the toggle action tell it what they marked, so that the tree shows it at once. All of
- * it on the event dispatch thread.
+ * it on the event dispatch thread, but for the background update of the toggle action, which reads the state.
  */
 @Service(Service.Level.PROJECT)
 public final class ReviewedFilesService {

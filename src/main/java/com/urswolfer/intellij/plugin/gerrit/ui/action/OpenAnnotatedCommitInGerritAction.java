@@ -20,6 +20,7 @@ import com.google.gerrit.extensions.common.ChangeInfo;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.actionSystem.UpdateInBackground;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vcs.annotate.FileAnnotation;
@@ -46,7 +47,12 @@ import java.util.List;
 /**
  * Opens the Gerrit change of the commit which last changed a line, from the context menu of the annotations.
  *
- * The lookup runs in the background; the action itself only reads what the annotation has in memory.
+ * The lookup runs in the background; the action itself only reads what the annotation has in memory, so it also
+ * updates in the background, which is all a 2020.3 build can ask for: newer IDEs report an action which overrides
+ * update() without it and without getActionUpdateThread().
+ *
+ * TODO once the minimum IDE has AnAction.getActionUpdateThread (2020.3 has not, 2026.2 has): override it with
+ * ActionUpdateThread.BGT instead, and drop UpdateInBackground, which 2026.2 deprecates for removal.
  *
  * TODO once the minimum IDE has ShowAnnotateOperationsPopup.getAnnotationLineNumber(DataContext) (2020.3 has not,
  * 2026.2 has): read the line from the event, and drop {@link UpToDateLineNumberListener} (deprecated by now) and
@@ -54,7 +60,8 @@ import java.util.List;
  *
  * @author Urs Wolfer
  */
-public class OpenAnnotatedCommitInGerritAction extends AnAction implements UpToDateLineNumberListener, DumbAware {
+public class OpenAnnotatedCommitInGerritAction extends AnAction
+    implements UpToDateLineNumberListener, DumbAware, UpdateInBackground {
 
     private final FileAnnotation annotation;
     /**

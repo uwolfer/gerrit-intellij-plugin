@@ -17,9 +17,6 @@
 package com.urswolfer.intellij.plugin.gerrit.ui;
 
 import com.google.gerrit.extensions.common.ChangeInfo;
-import com.intellij.openapi.vcs.changes.Change;
-
-import java.util.List;
 
 /**
  * What a Gerrit changes browser lists: the files of one patch set of a change.
@@ -30,6 +27,4 @@ public interface ListedChangeFiles {
 
     /** @return the patch set the files are of, or null while there are none */
     String getListedRevision();
-
-    List<Change> getSelectedChanges();
 }

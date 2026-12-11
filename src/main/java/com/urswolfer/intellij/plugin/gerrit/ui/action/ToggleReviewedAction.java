@@ -21,10 +21,12 @@ import com.intellij.diff.tools.util.DiffDataKeys;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
+import com.intellij.openapi.actionSystem.UpdateInBackground;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Key;
+import com.intellij.openapi.vcs.VcsDataKeys;
 import com.intellij.openapi.vcs.changes.Change;
 import com.intellij.openapi.vcs.changes.ChangesUtil;
 import com.intellij.openapi.vcs.changes.ui.ChangesBrowserBase;
@@ -46,10 +48,14 @@ import java.util.Optional;
  * changes tree, and of the editors of a diff. A diff opened marks its file reviewed, as Gerrit's web UI does; this
  * is how it is taken back, and a file marked not reviewed stays so until its diff is opened again.
  * <p>
- * TODO once the minimum IDE has AnAction.getActionUpdateThread (2020.3 has not, 2026.2 has): return
- *  ActionUpdateThread.EDT, which 2026.2 only infers from update() being overridden without UpdateInBackground.
+ * Updated in the background, which is all a 2020.3 build can ask for: newer IDEs report an action which overrides
+ * update() without UpdateInBackground and without getActionUpdateThread(), which the 2020.3 SDK lacks. So the
+ * selection is read from the data context, not from the Swing tree.
+ * <p>
+ * TODO once the minimum IDE has AnAction.getActionUpdateThread (2020.3 has not, 2026.2 has): override it with
+ *  ActionUpdateThread.BGT instead, and drop UpdateInBackground, which 2026.2 deprecates for removal.
  */
-public class ToggleReviewedAction extends AnAction implements DumbAware {
+public class ToggleReviewedAction extends AnAction implements DumbAware, UpdateInBackground {
     public static final String ID = "Gerrit.ToggleReviewed";
 
     /** Set on the editors of a diff of a Gerrit change, to say which file of which patch set they show. */
@@ -125,7 +131,8 @@ public class ToggleReviewedAction extends AnAction implements DumbAware {
         }
         Optional<GitRepository> repository = GerritGitUtil.getInstance().getRepositoryForChange(project, change);
         List<String> paths = new ArrayList<>();
-        for (Change selected : listed.getSelectedChanges()) {
+        Change[] selectedChanges = e.getData(VcsDataKeys.SELECTED_CHANGES);
+        for (Change selected : selectedChanges != null ? selectedChanges : new Change[0]) {
             paths.add(PathUtils.getGerritPath(repository, ChangesUtil.getFilePath(selected)));
         }
         return paths.isEmpty() ? null : new Selection(change, revisionId, paths);

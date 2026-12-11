@@ -89,6 +89,15 @@
           href="https://github.com/uwolfer/gerrit-intellij-plugin#pre-releases">
           https://github.com/uwolfer/gerrit-intellij-plugin#pre-releases</a>.</li>
 
+          <li>2.4.0</li>
+          <ul>
+            <li>sign in through a single sign-on proxy (such as Azure Application Proxy) in the IDE's embedded browser
+            (2026.2 and newer)</li>
+            <li>sort the change list by a column</li>
+            <li>review changes of projects without a local clone</li>
+            <li>add Alt mnemonics to the forms, dialogs and the change menu</li>
+            <li>fix errors reported by newer IDEs when actions update, and when the IDE project is in WSL or remote</li>
+          </ul>
           <li>2.3.0</li>
           <ul>
             <li>show comment threads under their lines in diffs and in the editor of a checked out change, with

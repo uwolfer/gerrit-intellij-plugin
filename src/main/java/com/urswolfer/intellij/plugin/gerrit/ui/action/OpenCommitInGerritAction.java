@@ -49,6 +49,9 @@ import java.util.stream.Collectors;
  * Not {@link com.intellij.openapi.actionSystem.UpdateInBackground}: the selection of the log is read straight from
  * its Swing table.
  *
+ * TODO once the minimum IDE has AnAction.getActionUpdateThread (2020.3 has not, 2026.2 has): override it with
+ * ActionUpdateThread.EDT, which newer IDEs report as missing until then.
+ *
  * @author Urs Wolfer
  */
 public class OpenCommitInGerritAction extends AnAction implements DumbAware {

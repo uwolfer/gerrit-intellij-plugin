@@ -141,8 +141,9 @@ public class RepositoryChangesBrowserProvider {
         private Optional<Pair<String, RevisionInfo>> baseRevision = Optional.empty();
         private Integer baseParent;
         // what the listed files are of; the selected change moves on at once, while its files are still loading
-        private ChangeInfo listedChange;
-        private String listedRevision;
+        // read by the background update of the Toggle Reviewed action
+        private volatile ChangeInfo listedChange;
+        private volatile String listedRevision;
         private Project project;
         private int changesUpdate;
         private List<String> builtDiff;

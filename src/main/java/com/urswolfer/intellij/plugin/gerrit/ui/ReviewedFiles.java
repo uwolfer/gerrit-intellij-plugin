@@ -18,20 +18,21 @@ package com.urswolfer.intellij.plugin.gerrit.ui;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The files of one patch set which the user has reviewed, as far as Gerrit has told. It follows the change and
- * patch set selected in the change list, and refuses what belongs to any other. Not thread safe: used on the event
- * dispatch thread only.
+ * patch set selected in the change list, and refuses what belongs to any other. Changed on the event dispatch thread
+ * only, and read also by the background update of the Toggle Reviewed action: hence the volatile fields and the
+ * concurrent set. A read which races a change shows the old label for a moment.
  */
 final class ReviewedFiles {
-    private String changeId;
-    private String revisionId;
-    private Set<String> files = new HashSet<>();
+    private volatile String changeId;
+    private volatile String revisionId;
+    private volatile Set<String> files = newFiles();
     private boolean loading;
     /** What was marked while the files were loading; the answer may be older than the mark. */
     private final Map<String, Boolean> markedWhileLoading = new HashMap<>();
@@ -44,7 +45,7 @@ final class ReviewedFiles {
         if (!isSelected(changeId, revisionId)) {
             this.changeId = changeId;
             this.revisionId = revisionId;
-            files = new HashSet<>();
+            files = newFiles();
         }
         loading = true;
         markedWhileLoading.clear();
@@ -53,9 +54,13 @@ final class ReviewedFiles {
     void clear() {
         changeId = null;
         revisionId = null;
-        files = new HashSet<>();
+        files = newFiles();
         loading = false;
         markedWhileLoading.clear();
+    }
+
+    private static Set<String> newFiles() {
+        return ConcurrentHashMap.newKeySet();
     }
 
     boolean isSelected(String changeId, String revisionId) {
@@ -77,14 +82,17 @@ final class ReviewedFiles {
         if (!isSelected(changeId, revisionId) || !loading) {
             return false;
         }
-        files = new HashSet<>(reviewed);
+        // filled before it is published: the background update of an action reads it
+        Set<String> taken = newFiles();
+        taken.addAll(reviewed);
         markedWhileLoading.forEach((path, marked) -> {
             if (marked) {
-                files.add(path);
+                taken.add(path);
             } else {
-                files.remove(path);
+                taken.remove(path);
             }
         });
+        files = taken;
         markedWhileLoading.clear();
         loading = false;
         return true;
